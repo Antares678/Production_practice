@@ -1,0 +1,17 @@
+# Виртуальное окружение
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Django
+*.log
+db.sqlite3
+
+# Переменные окружения
+.env
+
+# PyCharm
+.idea/
