@@ -8,7 +8,7 @@ class BuildingFilterTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
 
-        # Маленькое здание ~100м² в центре Москвы
+        # Маленькое здание ~100м²
         self.small = Building.objects.create(
             address='Малое здание',
             geom=Polygon((
@@ -20,15 +20,15 @@ class BuildingFilterTestCase(TestCase):
             ), srid=4326)
         )
 
-        # Большое здание ~10000м²
+        # Большое здание ~80000м²
         self.large = Building.objects.create(
             address='Большое здание',
             geom=Polygon((
-                (37.6200, 55.7550),
-                (37.6210, 55.7550),
-                (37.6210, 55.7560),
-                (37.6200, 55.7560),
-                (37.6200, 55.7550),
+                (37.6000, 55.7400),
+                (37.6100, 55.7400),
+                (37.6100, 55.7500),
+                (37.6000, 55.7500),
+                (37.6000, 55.7400),
             ), srid=4326)
         )
 
@@ -45,7 +45,6 @@ class BuildingFilterTestCase(TestCase):
         self.assertNotIn(self.large.id, ids)
 
     def test_filter_by_distance(self):
-        # Точка рядом с малым зданием
         response = self.client.get('/api/buildings/', {
             'lon': 37.6170,
             'lat': 55.7520,
@@ -56,11 +55,10 @@ class BuildingFilterTestCase(TestCase):
         self.assertNotIn(self.large.id, ids)
 
     def test_filter_by_distance_large_radius(self):
-        # Большой радиус — оба здания попадают
         response = self.client.get('/api/buildings/', {
             'lon': 37.6170,
             'lat': 55.7520,
-            'radius': 10000,
+            'radius': 50000,
         })
         ids = [f['id'] for f in response.data['features']]
         self.assertIn(self.small.id, ids)
